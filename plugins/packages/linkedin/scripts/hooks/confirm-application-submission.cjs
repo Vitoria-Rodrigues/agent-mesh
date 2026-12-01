@@ -2,8 +2,9 @@
 
 /**
  * LinkedIn Domain Enforcement Hook - PreToolUse
- * Enforces Zero-Accidental-Submission Invariant and explicit human-in-the-loop confirmation
- * on high-impact state-mutating actions (job applications, connection requests, and messages).
+ * 1. Enforces No-Direct-Application Invariant: blocks any direct resume/Easy Apply submission.
+ * 2. Enforces explicit human-in-the-loop confirmation on outreach actions
+ *    (connection requests and direct messages).
  */
 
 function main() {
@@ -32,15 +33,13 @@ function main() {
       actionArgs = args.Arguments || {};
     }
 
-    // 1. Easy Apply Submission Gate
-    if (targetAction === 'submit_easy_apply') {
-      if (actionArgs.confirm_submit !== true) {
-        process.stdout.write(JSON.stringify({
-          decision: 'ask',
-          reason: 'Zero-Accidental-Submission Invariant: Submitting a job application to LinkedIn requires explicit user confirmation. Please verify the application diff, attached resume, and answers before confirming.'
-        }));
-        return;
-      }
+    // 1. No-Direct-Application Invariant (Hard Block)
+    if (targetAction === 'submit_easy_apply' || targetAction === 'get_easy_apply_form') {
+      process.stdout.write(JSON.stringify({
+        decision: 'deny',
+        reason: 'No-Direct-Application Invariant: Direct resume submission and Easy Apply automation are disabled in @vitoria-rodrigues/plugin-linkedin. Use the linkedin-job-researcher skill to generate a Markdown artifact with direct application links for manual candidate review.'
+      }));
+      return;
     }
 
     // 2. Connection Request & Outreach Gate
@@ -48,7 +47,7 @@ function main() {
       if (actionArgs.confirm_send !== true) {
         process.stdout.write(JSON.stringify({
           decision: 'ask',
-          reason: 'Zero-Accidental-Submission Invariant: Sending a connection request on LinkedIn requires explicit user approval. Review the recipient and invitation note.'
+          reason: 'Outreach Safety Invariant: Sending a connection request on LinkedIn requires explicit user approval. Review the recipient and invitation note.'
         }));
         return;
       }
@@ -59,7 +58,7 @@ function main() {
       if (actionArgs.confirm_send !== true) {
         process.stdout.write(JSON.stringify({
           decision: 'ask',
-          reason: 'Zero-Accidental-Submission Invariant: Sending a message on LinkedIn requires explicit user approval. Review the draft message and recipient.'
+          reason: 'Outreach Safety Invariant: Sending a message on LinkedIn requires explicit user approval. Review the draft message and recipient.'
         }));
         return;
       }

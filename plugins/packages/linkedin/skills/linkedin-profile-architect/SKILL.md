@@ -20,7 +20,7 @@ Activate this skill when:
 
 Do NOT activate this skill when:
 - Searching for active job openings or computing fit scores (use `linkedin-job-operator`).
-- Submitting Easy Apply forms or screening questions (use `linkedin-application-auditor`).
+- Generating a job opportunities report artifact with application links (use `linkedin-job-researcher`).
 - Drafting recruiter outreach messages or InMail (use `linkedin-outreach-operator`).
 
 ---

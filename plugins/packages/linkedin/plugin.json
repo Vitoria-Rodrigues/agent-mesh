@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "linkedin",
-  "version": "1.0.0",
-  "description": "Sovereign LinkedIn AI agent domain plugin: profile optimization, multi-vector job discovery, candidate resume matching, and Easy Apply automation.",
+  "version": "2.0.0",
+  "description": "Lightweight HTTP-first LinkedIn AI agent domain plugin: profile optimization, dual-source job and hiring-post discovery, structured application-link report artifacts, and gated recruiter outreach.",
   "author": {
     "name": "Vitoria Rodrigues",
     "url": "https://vitoriarodrigues.dev"
@@ -13,10 +13,11 @@
   "keywords": [
     "linkedin",
     "careers",
-    "easy-apply",
+    "job-reports",
+    "hiring-posts",
     "ats-optimization",
     "job-matching",
     "recruiter-outreach",
-    "resumes"
+    "lightweight-http"
   ]
 }

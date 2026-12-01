@@ -126,6 +126,7 @@ function spawnCommand(bin, args, options = {}) {
 
 function isUpstreamEngineRequested() {
   const engine = (process.env.LINKEDIN_ENGINE || '').trim().toLowerCase();
+  if (engine === 'native') return false;
   const useUpstream = (process.env.LINKEDIN_USE_UPSTREAM || '').trim().toLowerCase();
   return engine === 'upstream' || engine === 'uvx' || useUpstream === 'true' || useUpstream === '1';
 }
@@ -142,15 +143,9 @@ function resolveUpstreamArgs(forwarded = []) {
     args.push('--import-from-browser', browser);
   }
 
-  const hasHeadlessFlag = forwarded.some(
-    (arg) => arg === '--headless' || arg === '--no-headless'
-  );
-  if (!hasHeadlessFlag) {
-    if (process.env.LINKEDIN_HEADLESS === 'false' || process.env.LINKEDIN_NO_HEADLESS === 'true') {
-      args.push('--no-headless');
-    } else {
-      args.push('--headless');
-    }
+  const hasNoHeadlessFlag = forwarded.some((arg) => arg === '--no-headless');
+  if (!hasNoHeadlessFlag && (process.env.LINKEDIN_HEADLESS === 'false' || process.env.LINKEDIN_NO_HEADLESS === 'true')) {
+    args.push('--no-headless');
   }
 
   const hasUserDataDir = forwarded.some(
@@ -165,11 +160,11 @@ function resolveUpstreamArgs(forwarded = []) {
 }
 
 const forwardedArgs = process.argv.slice(2);
-const isNativeRequested = (process.env.LINKEDIN_ENGINE || '').trim().toLowerCase() === 'native';
+const useUpstream = isUpstreamEngineRequested();
 const bundledBin = path.resolve(__dirname, '..', 'dist', 'bin.cjs');
 const srcTsBin = path.resolve(__dirname, '..', 'src', 'bin.ts');
 
-if (isNativeRequested && fs.existsSync(bundledBin)) {
+if (!useUpstream && fs.existsSync(bundledBin)) {
   const child = spawn(process.execPath, [bundledBin, ...forwardedArgs], {
     stdio: 'inherit',
     shell: false,
@@ -180,13 +175,13 @@ if (isNativeRequested && fs.existsSync(bundledBin)) {
     process.stderr.write(`[launcher:mcp-${SERVER_NAME}] Failed to spawn bundled binary: ${err.message}\n`);
     process.exit(1);
   });
-} else if (isNativeRequested && fs.existsSync(srcTsBin)) {
+} else if (!useUpstream && fs.existsSync(srcTsBin)) {
   const child = spawnCommand('npx', ['-y', 'tsx', srcTsBin, ...forwardedArgs]);
   child.on('exit', (code) => process.exit(code || 0));
 } else {
-  // Primary execution: upstream runner
+  // Opt-in upstream browser runner (heavier resource footprint)
   const upstreamArgs = resolveUpstreamArgs(forwardedArgs);
-  process.stderr.write(`[launcher:mcp-${SERVER_NAME}] Engaging primary upstream runner: uvx ${upstreamArgs.join(' ')}\n`);
+  process.stderr.write(`[launcher:mcp-${SERVER_NAME}] Engaging opt-in upstream runner: uvx ${upstreamArgs.join(' ')}\n`);
   const child = spawnCommand('uvx', upstreamArgs);
   child.on('exit', (code) => process.exit(code || 0));
   child.on('error', (err) => {

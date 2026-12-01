@@ -20,7 +20,7 @@ Activate this skill when:
 Do NOT activate this skill when:
 - Rewriting candidate experience bullets or headline (use `linkedin-profile-architect`).
 - Searching or ranking job listings (use `linkedin-job-operator`).
-- Handling Easy Apply form questionnaires (use `linkedin-application-auditor`).
+- Generating job application link report artifacts (use `linkedin-job-researcher`).
 
 ---
 

@@ -18,16 +18,13 @@ import {
   handleSearchJobsTool,
   getJobDetailsToolDefinition,
   handleGetJobDetailsTool,
+  searchJobPostsToolDefinition,
+  handleSearchJobPostsTool,
+  searchOpportunitiesCombinedToolDefinition,
+  handleSearchOpportunitiesCombinedTool,
   dismissJobToolDefinition,
   handleDismissJobTool,
 } from './job.tools.js';
-
-import {
-  getEasyApplyFormToolDefinition,
-  handleGetEasyApplyFormTool,
-  submitEasyApplyToolDefinition,
-  handleSubmitEasyApplyTool,
-} from './application.tools.js';
 
 import {
   listResumesToolDefinition,
@@ -50,9 +47,9 @@ export const allTools = [
   getPersonProfileToolDefinition,
   searchJobsToolDefinition,
   getJobDetailsToolDefinition,
+  searchJobPostsToolDefinition,
+  searchOpportunitiesCombinedToolDefinition,
   dismissJobToolDefinition,
-  getEasyApplyFormToolDefinition,
-  submitEasyApplyToolDefinition,
   listResumesToolDefinition,
   getResumeContentToolDefinition,
   connectWithPersonToolDefinition,
@@ -70,12 +67,12 @@ export async function executeTool(name: string, args: unknown) {
       return await handleSearchJobsTool(args);
     case 'get_job_details':
       return await handleGetJobDetailsTool(args);
+    case 'search_job_posts':
+      return await handleSearchJobPostsTool(args);
+    case 'search_opportunities_combined':
+      return await handleSearchOpportunitiesCombinedTool(args);
     case 'dismiss_job':
       return await handleDismissJobTool(args);
-    case 'get_easy_apply_form':
-      return await handleGetEasyApplyFormTool(args);
-    case 'submit_easy_apply':
-      return await handleSubmitEasyApplyTool(args);
     case 'list_resumes':
       return await handleListResumesTool(args);
     case 'get_resume_content':
