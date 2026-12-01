@@ -19,7 +19,7 @@ gh auth refresh -s read:org,repo
 ## 2. Pull Requests
 
 ```bash
-# Create a pull request targeting develop
+# Create a pull request targeting main
 gh pr create --base main --title "feat(scope): concise description" --body-file .github/PULL_REQUEST_TEMPLATE.md
 
 # View status of PRs relevant to current branch

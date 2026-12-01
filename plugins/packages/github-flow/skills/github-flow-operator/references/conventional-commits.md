@@ -40,9 +40,18 @@ All commits across `Vitoria-Rodrigues` must strictly conform to Conventional Com
 
 ---
 
-## 3. Cryptographic SSH Signature
+## 3. Branch Prefix and Commit Type Alignment
 
-All commits must include the `-S` flag:
+- Branch prefixes (`feat/<slug>`, `fix/<slug>`, `ci/<slug>`, `docs/<slug>`, `refactor/<slug>`, `chore/<slug>`, `style/<slug>`, `test/<slug>`, `build/<slug>`, `perf/<slug>`, `revert/<slug>`, `hotfix/<slug>`) MUST match the primary semantic intent of the branch.
+- **Anti-Pattern — Defaulting to `feat`**: Never classify bug fixes, CI workflows, styling tweaks, refactoring, or documentation updates as `feat`. Inspect `git diff --staged` before choosing `<type>`.
+- **Anti-Pattern — Catch-All Branches**: Never reuse an existing `ci/<slug>`, `docs/<slug>`, or `fix/<slug>` branch for unrelated feature work or mixed deliverables. Return to `main` and create a fresh branch for each distinct task.
+
+---
+
+## 4. Cryptographic SSH Signature
+
+When an SSH signing key is configured (`git config user.signingkey`), all commits must include the `-S` flag:
 ```bash
 git commit -S -m "feat(scope): concise description"
 ```
+In environments without configured signing keys, standard Conventional Commits (`git commit -m "feat(scope): concise description"`) are permitted.
