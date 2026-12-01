@@ -180,6 +180,12 @@ const SERVICE_CONFIGS = {
 const targetService = process.argv[2] || 'linkedin';
 const forwardedArgs = process.argv.slice(3);
 
+const serviceConfig = SERVICE_CONFIGS[targetService];
+if (!serviceConfig) {
+  process.stderr.write(`[launcher:${PLUGIN_NAME}] Unknown target service: '${targetService}'\n`);
+  process.exit(1);
+}
+
 const isNativeRequested = (process.env.LINKEDIN_ENGINE || '').trim().toLowerCase() === 'native';
 
 if (isNativeRequested) {
