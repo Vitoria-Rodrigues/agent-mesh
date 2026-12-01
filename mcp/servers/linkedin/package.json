@@ -1,7 +1,7 @@
 {
   "name": "@vitoria-rodrigues/mcp-linkedin",
-  "version": "1.0.0",
-  "description": "Sovereign Model Context Protocol server for LinkedIn profile analysis, job discovery, Easy Apply modal navigation, and candidate resume matching.",
+  "version": "2.0.0",
+  "description": "Lightweight HTTP-first Model Context Protocol server for LinkedIn job discovery, hiring-post search, profile analysis, and candidate resume matching.",
   "author": "Vitoria Rodrigues <contato@vitoriarodrigues.dev>",
   "license": "Apache-2.0",
   "homepage": "https://docs.vitoriarodrigues.dev",

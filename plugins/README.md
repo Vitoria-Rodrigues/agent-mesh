@@ -24,7 +24,7 @@ Each domain plugin in `plugins/packages/*` is a self-contained unit bundling:
 | [packages/repo/](./packages/repo/README.md) | `@vitoria-rodrigues/plugin-repo` | `readme-architect`<br>`monorepo-architect`<br>`community-health-architect`<br>`license-architect`<br>`github-standards-architect` | *(none)* | Repository root files, AGENTS-README invariant, catalogs, `.github` standards, and licensing. |
 | [packages/research/](./packages/research/README.md) | `@vitoria-rodrigues/plugin-research` | `documentation-researcher`<br>`web-deep-researcher` | `context7` (Upstream APIs)<br>`firecrawl` (`mcp-firecrawl`) | Autonomous documentation retrieval, source attribution. |
 | [packages/web/](./packages/web/README.md) | `@vitoria-rodrigues/plugin-web` | `browser-operator`<br>`browser-auditor`<br>`web-extractor` | `playwright` (`mcp-playwright`)<br>`firecrawl` (`mcp-firecrawl`) | Dynamic browser modes (extension vs headless), ARIA snapshotting. |
-| [packages/linkedin/](./packages/linkedin/README.md) | `@vitoria-rodrigues/plugin-linkedin` | `linkedin-profile-architect`<br>`linkedin-job-operator`<br>`linkedin-application-auditor`<br>`linkedin-outreach-operator` | `linkedin` (`mcp-linkedin`) | LinkedIn profile optimization, job matching, Easy Apply automation, candidate resume management. |
+| [packages/linkedin/](./packages/linkedin/README.md) | `@vitoria-rodrigues/plugin-linkedin` | `linkedin-profile-architect`<br>`linkedin-job-operator`<br>`linkedin-job-researcher`<br>`linkedin-outreach-operator` | `linkedin` (`mcp-linkedin`) | Lightweight HTTP-first job and hiring-post discovery, application-link artifacts, profile optimization, gated outreach. |
 
 ---
 

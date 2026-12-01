@@ -98,6 +98,7 @@ function spawnCommand(bin, args, options = {}) {
 
 function isUpstreamEngineRequested() {
   const engine = (process.env.LINKEDIN_ENGINE || '').trim().toLowerCase();
+  if (engine === 'native') return false;
   const useUpstream = (process.env.LINKEDIN_USE_UPSTREAM || '').trim().toLowerCase();
   return engine === 'upstream' || engine === 'uvx' || useUpstream === 'true' || useUpstream === '1';
 }
@@ -114,15 +115,9 @@ function resolveUpstreamArgs(forwarded = []) {
     args.push('--import-from-browser', browser);
   }
 
-  const hasHeadlessFlag = forwarded.some(
-    (arg) => arg === '--headless' || arg === '--no-headless'
-  );
-  if (!hasHeadlessFlag) {
-    if (process.env.LINKEDIN_HEADLESS === 'false' || process.env.LINKEDIN_NO_HEADLESS === 'true') {
-      args.push('--no-headless');
-    } else {
-      args.push('--headless');
-    }
+  const hasNoHeadlessFlag = forwarded.some((arg) => arg === '--no-headless');
+  if (!hasNoHeadlessFlag && (process.env.LINKEDIN_HEADLESS === 'false' || process.env.LINKEDIN_NO_HEADLESS === 'true')) {
+    args.push('--no-headless');
   }
 
   const hasUserDataDir = forwarded.some(
@@ -186,20 +181,14 @@ if (!serviceConfig) {
   process.exit(1);
 }
 
-const isNativeRequested = (process.env.LINKEDIN_ENGINE || '').trim().toLowerCase() === 'native';
+const useUpstream = isUpstreamEngineRequested();
 
-if (isNativeRequested) {
+if (!useUpstream) {
   const resolved = resolveMcpLauncher(serviceConfig.pkg, serviceConfig.monorepoDir);
 
   if (resolved) {
     let child;
-    if (resolved.type === 'launcher') {
-      child = spawn(process.execPath, [resolved.path, ...forwardedArgs], {
-        stdio: 'inherit',
-        shell: false,
-        env: process.env
-      });
-    } else if (resolved.type === 'bin') {
+    if (resolved.type === 'launcher' || resolved.type === 'bin') {
       child = spawn(process.execPath, [resolved.path, ...forwardedArgs], {
         stdio: 'inherit',
         shell: false,
@@ -215,7 +204,7 @@ if (isNativeRequested) {
     });
   } else {
     const upstreamArgs = resolveUpstreamArgs(forwardedArgs);
-    process.stderr.write(`[launcher:${PLUGIN_NAME}] Engaging primary upstream runner for '${targetService}': uvx ${upstreamArgs.join(' ')}\n`);
+    process.stderr.write(`[launcher:${PLUGIN_NAME}] Native bundle unavailable; falling back to upstream runner for '${targetService}': uvx ${upstreamArgs.join(' ')}\n`);
     const child = spawnCommand('uvx', upstreamArgs);
     child.on('exit', (code) => process.exit(code || 0));
     child.on('error', (err) => {
@@ -224,9 +213,9 @@ if (isNativeRequested) {
     });
   }
 } else {
-  // Primary execution: upstream runner
+  // Opt-in upstream runner (requires uv + headless Chromium)
   const upstreamArgs = resolveUpstreamArgs(forwardedArgs);
-  process.stderr.write(`[launcher:${PLUGIN_NAME}] Engaging primary upstream runner for '${targetService}': uvx ${upstreamArgs.join(' ')}\n`);
+  process.stderr.write(`[launcher:${PLUGIN_NAME}] Engaging opt-in upstream runner for '${targetService}': uvx ${upstreamArgs.join(' ')}\n`);
   const child = spawnCommand('uvx', upstreamArgs);
   child.on('exit', (code) => process.exit(code || 0));
   child.on('error', (err) => {

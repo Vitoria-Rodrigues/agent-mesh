@@ -29,37 +29,53 @@ export interface CandidateProfile {
   }>;
 }
 
+export type WorkplaceType = 'remote' | 'hybrid' | 'on-site' | 'unknown';
+export type OpportunitySource = 'linkedin_job' | 'linkedin_post';
+
 export interface JobPostingSummary {
   jobId: string;
+  source: 'linkedin_job';
   title: string;
   company: string;
   location: string;
-  workplaceType: 'remote' | 'hybrid' | 'on-site';
+  workplaceType: WorkplaceType;
   postedDate: string;
-  easyApply: boolean;
+  applyUrl: string;
+  linkedinUrl: string;
   snippet?: string;
 }
 
 export interface JobDetails extends JobPostingSummary {
+  briefDescription: string;
   description: string;
+  requirements: string[];
   requiredSkills: string[];
-  hiringTeam?: {
-    name?: string;
-    title?: string;
-    profileId?: string;
-  };
+  seniorityLevel?: string;
+  employmentType?: string;
+  externalApplyUrl?: string;
   applicantCount?: number;
 }
 
-export interface EasyApplyFormStep {
-  stepIndex: number;
-  stepTitle: string;
-  fields: Array<{
-    fieldId: string;
-    label: string;
-    type: 'text' | 'textarea' | 'select' | 'radio' | 'file_upload' | 'checkbox';
-    required: boolean;
-    currentValue?: string;
-    options?: string[];
-  }>;
+export interface HiringPostSummary {
+  postId: string;
+  source: 'linkedin_post';
+  author: string;
+  title: string;
+  briefDescription: string;
+  requirements: string[];
+  applyUrl: string;
+  postedDate?: string;
+  discoveryProvider: 'firecrawl' | 'duckduckgo_lite';
+}
+
+export interface UnifiedJobOpportunity {
+  id: string;
+  source: OpportunitySource;
+  title: string;
+  companyOrAuthor: string;
+  location: string;
+  postedDate: string;
+  briefDescription: string;
+  requirements: string[];
+  applyUrl: string;
 }
