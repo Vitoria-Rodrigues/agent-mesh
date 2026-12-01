@@ -21,15 +21,35 @@ Activate this skill when:
 
 ## 2. Operational Workflows
 
-### Workflow A: Preparing and Creating a Conventional Commit
-1. Verify working directory status:
+### Workflow A: Verifying and Creating a Scoped Branch (Mandatory Before Work or Commit)
+1. Inspect the active branch and working tree state:
    ```bash
+   git branch --show-current
    git status
    ```
-2. Validate commit message against [Conventional Commits](./references/conventional-commits.md):
+2. Confirm whether the active branch is valid for the current task:
+   - It MUST NOT be `main` or `master`.
+   - Its `<type>/<slug>` prefix MUST match the primary semantic intent of the current task.
+   - It MUST NOT be an already-merged or unrelated catch-all branch (never reuse `ci/` for features or dump unrelated tasks onto one branch).
+3. If the active branch is invalid or missing, return to `main`, sync, and create a fresh scoped branch:
+   ```bash
+   git checkout main
+   git pull --ff-only origin main
+   git checkout -b <type>/<slug>
+   ```
+
+### Workflow B: Preparing and Creating a Conventional Commit
+1. Verify the active branch (`git branch --show-current`) is not `main`/`master` and matches the staged changes' scope and type.
+2. Inspect `git status` and `git diff --staged` to classify the exact Conventional Commit `<type>` (never default to `feat` for fixes, CI, docs, styling, refactoring, chores, build, tests, or performance):
+   ```bash
+   git status
+   git diff --staged
+   ```
+3. Split unrelated changes into separate atomic commits (or separate branches/PRs if they are independent deliverables).
+4. Validate commit message against [Conventional Commits](./references/conventional-commits.md):
    - Format: `<type>(<scope>): <description>`
    - Constraint: Zero emojis, imperative verb, under 72 chars.
-3. Commit with Conventional Commits (signed when SSH key is configured):
+5. Commit with Conventional Commits (signed when SSH key is configured):
    - With configured SSH signing key:
      ```bash
      git commit -S -m "<type>(<scope>): <description>"
@@ -39,12 +59,12 @@ Activate this skill when:
      git commit -m "<type>(<scope>): <description>"
      ```
 
-### Workflow B: Opening a Pull Request via GitHub CLI
+### Workflow C: Opening a Pull Request and Post-Merge Reset
 1. Push branch to remote:
    ```bash
    git push -u origin <branch-name>
    ```
-2. Create PR targeting `main`:
+2. Create PR targeting `main` with a Conventional Commit title matching the branch's primary `<type>(<scope>): <description>`:
    ```bash
    gh pr create --base main --title "<type>(<scope>): <description>"
    ```
@@ -53,8 +73,13 @@ Activate this skill when:
    gh pr status
    gh pr checks
    ```
+4. After PR merge (or before starting the next unrelated task), return to `main` and pull so subsequent work starts on a fresh branch:
+   ```bash
+   git checkout main
+   git pull --ff-only origin main
+   ```
 
-### Workflow C: Multi-Repository Orchestration with Mani (`org-core`)
+### Workflow D: Multi-Repository Orchestration with Mani (`org-core`)
 When operating across repositories in the `org-core` workspace:
 1. Verify status across all sovereign repositories:
    ```bash
