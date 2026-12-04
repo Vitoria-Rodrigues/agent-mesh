@@ -23,6 +23,7 @@
     "dev": "tsx watch src/index.ts",
     "build": "tsup",
     "start": "node dist/index.cjs",
+    "login": "node scripts/login.cjs",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
