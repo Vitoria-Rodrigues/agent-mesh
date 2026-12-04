@@ -9,6 +9,8 @@ export interface ResumeMetadata {
 }
 
 export interface CandidateProfile {
+  publicIdentifier?: string;
+  profileUrl?: string;
   name: string;
   headline: string;
   summary: string;
@@ -19,12 +21,14 @@ export interface CandidateProfile {
     company: string;
     startDate: string;
     endDate?: string;
+    location?: string;
     description: string;
   }>;
   education: Array<{
     institution: string;
     degree: string;
     fieldOfStudy: string;
+    startYear?: number;
     graduationYear?: number;
   }>;
 }
