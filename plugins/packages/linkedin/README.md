@@ -1,71 +1,102 @@
 # LinkedIn Agent Plugin (`@vitoria-rodrigues/plugin-linkedin`)
 
-Lightweight, HTTP-first domain plugin providing autonomous LinkedIn profile optimization, dual-source job discovery (official LinkedIn jobs + people's hiring posts), structured Markdown application-link artifacts, and safety-gated recruiter outreach complying with `agent-plugins.org` v1.0.0.
+> [!NOTE]
+> Portuguese step-by-step guide and prompt examples available in [README.pt-BR.md](./README.pt-BR.md).
+
+Lightweight, HTTP-first domain plugin (`v2.0.0`, `agent-plugins.org` v1.0.0) providing live LinkedIn profile audits, ATS resume alignment, dual-source job discovery (official LinkedIn postings + people's hiring posts), structured Markdown application-link artifacts, and human-in-the-loop recruiter outreach.
 
 ---
 
-## Architectural Overview
+## 1. Quick-Start Cheatsheet
 
-The LinkedIn plugin integrates fast, low-resource professional opportunity discovery directly into Antigravity and Claude Code developer workspaces:
+Prerequisites: **Node.js `>= 20.0.0`**, **pnpm `>= 10.0.0`**, and **Google Chrome** or **Microsoft Edge**.
 
-1. **Zero-Browser Native HTTP Engine (Default)**: Uses `@vitoria-rodrigues/mcp-linkedin` with native Node.js `fetch`, in-memory TTL caching, and bounded parallel batching against LinkedIn Guest Jobs API and lightweight post discovery (~25MB RAM, zero Chromium process overhead).
-2. **Dual-Source Job Discovery**: Searches both official LinkedIn Job postings and LinkedIn feed posts from recruiters, hiring managers, and employees sharing open roles at their companies.
-3. **Structured Application-Link Artifacts (`linkedin-job-researcher`)**: Lets the user choose the exact quantity of opportunities to search (`1-50`) and generates a clean Markdown artifact containing a brief description, extracted requirements, and direct clickable links for manual application. Direct resume submission is strictly disabled.
-4. **Profile Intelligence & Resume Vault (`$PLUGIN_DATA/resumes/`)**: Audits candidate profiles against ATS keywords and indexes local resumes (.md, .txt, .pdf) without polluting version control.
+```bash
+# 1. Install workspace dependencies
+pnpm install
+
+# 2. Copy local environment template (safe defaults out of the box)
+cp .env.example .env            # PowerShell: Copy-Item .env.example .env
+
+# 3. Build the native HTTP-first LinkedIn MCP server bundle
+pnpm mcp:linkedin:build
+
+# 4. Sign in once to LinkedIn (saves session to $PLUGIN_DATA/session.json)
+pnpm linkedin:login
+
+# 5. Validate types and plugin manifest
+pnpm --filter @vitoria-rodrigues/mcp-linkedin run typecheck
+pnpm plugins:validate
+```
+
+Optional candidate resume vault (`.md`, `.txt`, `.pdf`):
+- **Linux / macOS**: `~/.antigravity/data/linkedin/resumes/`
+- **Windows**: `C:\Users\<your-user>\.antigravity\data\linkedin\resumes\`
+
+> [!IMPORTANT]
+> Automated Easy Apply is permanently disabled. Job discovery workflows deliver direct clickable links in a Markdown artifact for manual submission, and all outreach mutations require explicit confirmation (`confirm_send: true`).
 
 ---
 
-## Directory Layout
+## 2. Core Capabilities & Skills
+
+| Skill | Summary | Deep-Dive Guide |
+| :--- | :--- | :--- |
+| [`linkedin-profile-architect`](./skills/linkedin-profile-architect/SKILL.md) | Live profile retrieval (`get_my_profile`), ATS resume audits, STAR bullet rewrites, and Junior/Mid/Senior gap analyses. | [Auditing Profiles & Resumes](./references/how-to-guides/auditing-profile-and-resumes-for-ats.md) |
+| [`linkedin-job-researcher`](./skills/linkedin-job-researcher/SKILL.md) | Dual-source search (official postings + hiring posts) for `1-50` roles, generating a Markdown report with descriptions, requirements, and apply links. | [Discovering Jobs & Reports](./references/how-to-guides/discovering-jobs-and-generating-reports.md) |
+| [`linkedin-job-operator`](./skills/linkedin-job-operator/SKILL.md) | Multi-filter job discovery, quantitative Fit Score (`0-100`) against profile/resumes, and Tier 1-3 triage. | [Discovering Jobs & Reports](./references/how-to-guides/discovering-jobs-and-generating-reports.md) |
+| [`linkedin-outreach-operator`](./skills/linkedin-outreach-operator/SKILL.md) | Recruiter profile inspection and gated connection notes (`<= 300` chars) / InMail drafts (`confirm_send: true`). | [Discovering Jobs & Reports](./references/how-to-guides/discovering-jobs-and-generating-reports.md) |
+
+### Starter Prompts
+
+- **ATS audit**: *"Audit my LinkedIn profile and local resume for ATS readiness targeting Senior Full Stack TypeScript roles."*
+- **Job artifact**: *"Find 15 remote TypeScript Frontend Engineer jobs and hiring posts in Brazil and generate a Markdown report with requirements and apply links."*
+- **Fit triage**: *"Compare 10 Backend Engineer roles against my LinkedIn profile and resumes and rank them by Fit Score."*
+- **Outreach (gated)**: *"Draft a connection note under 300 characters to `<profile-slug>` referencing my TypeScript and MCP experience."*
+
+---
+
+## 3. Documentation (`references/` — Diátaxis Framework)
+
+Full documentation is organized under `./references/` following the [Diátaxis](https://diataxis.fr/) framework:
+
+| Quadrant | Document | Focus |
+| :--- | :--- | :--- |
+| **Tutorials** | [Getting Started with the LinkedIn Plugin](./references/tutorials/getting-started-with-linkedin-plugin.md) | End-to-end onboarding from clone to first audit and job report. |
+| **How-To Guides** | [Auditing Profiles and Resumes for ATS](./references/how-to-guides/auditing-profile-and-resumes-for-ats.md) | ATS checks, STAR bullet rewrites, and seniority gap analyses. |
+| **How-To Guides** | [Discovering Jobs and Generating Reports](./references/how-to-guides/discovering-jobs-and-generating-reports.md) | Dual-source search filters, Markdown artifacts, Fit Score triage, and outreach. |
+| **How-To Guides** | [Managing Sessions and Troubleshooting](./references/how-to-guides/managing-sessions-and-troubleshooting.md) | Login renewal, manual `li_at` fallback, cache refresh, and error codes. |
+| **Reference** | [MCP Tools and Configuration Reference](./references/reference/mcp-tools-and-configuration.md) | All 12 MCP tools, 16 environment variables, `$PLUGIN_DATA` paths, and hooks. |
+| **Reference** | [ATS Keyword & Parsing Matrix](./references/reference/ats-keyword-matrix.md) | ATS parser rules, hard-skill taxonomies, headline formula, and STAR spec. |
+| **Explanation** | [Architecture and Session Caching](./references/explanation/architecture-and-session-caching.md) | Native HTTP-first engine, ephemeral Chrome-TLS Voyager fetch, and launcher resolution. |
+| **Explanation** | [Safety Guardrails and Anti-Bot Design](./references/explanation/safety-guardrails-and-anti-bot-design.md) | No-Direct-Application invariant, human-in-the-loop gates, pacing, and isolation. |
+
+---
+
+## 4. Directory Layout & Navigation
 
 ```text
 plugins/packages/linkedin/
-├── hooks.json                   # Antigravity PreToolUse safety & no-direct-apply gates
-├── mcp_config.json              # Antigravity native launcher configuration
-├── mcp.json                     # agent-plugins.org stdio declaration
+├── README.md                    # Quick-start cheatsheet & documentation index (this file)
+├── README.pt-BR.md              # Portuguese step-by-step guide & prompt catalog
+├── plugin.json                  # Agent Plugins v1.0.0 manifest
 ├── package.json                 # Scoped npm manifest (@vitoria-rodrigues/plugin-linkedin)
-├── plugin.json                  # Authoritative Agent Plugins manifest
-├── README.md                    # Layer 3 package documentation
-├── references/                  # ATS matrices and anti-bot pacing specs
-│   ├── ats-keyword-matrix.md
-│   └── linkedin-anti-bot-safeguards.md
-├── rules/
-│   └── AGENTS.md                # Domain rules & Autonomous Domain Mandate
-├── scripts/
-│   ├── hooks/
-│   │   └── confirm-application-submission.cjs
-│   └── launcher.cjs             # Native-first MCP resolution & resumes initialization
-└── skills/                      # Modular domain skills
-    ├── linkedin-job-operator/
-    │   └── SKILL.md
-    ├── linkedin-job-researcher/
-    │   └── SKILL.md
-    ├── linkedin-outreach-operator/
-    │   └── SKILL.md
-    └── linkedin-profile-architect/
-        └── SKILL.md
+├── mcp.json / mcp_config.json   # Dual-standard stdio launcher bindings
+├── hooks.json                   # PreToolUse safety & no-direct-apply gates
+├── rules/AGENTS.md              # Always-on domain rules & Autonomous Domain Mandate
+├── scripts/                     # Sovereign launcher & safety hook handler
+├── skills/                      # 4 modular domain skills (SKILL.md)
+└── references/                  # Diátaxis documentation hub
+    ├── tutorials/
+    ├── how-to-guides/
+    ├── reference/
+    └── explanation/
 ```
 
----
+### Related Documentation
 
-## Skills Matrix
-
-| Skill Name | Role & Responsibility | Primary MCP Tools |
-| :--- | :--- | :--- |
-| `linkedin-job-researcher` | Dual-source job & hiring-post research with user-selected count and Markdown artifact generation (brief description, requirements, apply links). | `search_opportunities_combined`, `search_jobs`, `search_job_posts`, `get_job_details` |
-| `linkedin-job-operator` | Multi-filter job search, semantic fit scoring (0-100), and opportunity triage. | `search_jobs`, `search_job_posts`, `get_job_details`, `dismiss_job` |
-| `linkedin-profile-architect` | Profile auditing, STAR bullet transformation, ATS keyword alignment. | `get_my_profile`, `list_resumes` |
-| `linkedin-outreach-operator` | Recruiter identification, connection notes (<= 300 chars), gated InMail. | `get_person_profile`, `connect_with_person`, `send_message`, `reply_to_conversation` |
-
----
-
-## Configuration & Environment
-
-| Variable                     | Required | Default               | Description                                                                   |
-| :--------------------------- | :------: | :-------------------- | :---------------------------------------------------------------------------- |
-| `LINKEDIN_ENGINE`            |    No    | `native`              | Engine selector: `native` (lightweight HTTP-first, default) or `upstream` (`uvx`). |
-| `LINKEDIN_USE_UPSTREAM`      |    No    | `false`               | Set to `true` only if you explicitly want the heavier `uvx` browser runner.   |
-| `LINKEDIN_REQUEST_TIMEOUT_MS`|    No    | `10000`               | Per-request HTTP timeout in milliseconds.                                     |
-| `LINKEDIN_CACHE_TTL_MS`      |    No    | `300000`              | In-memory response cache TTL in milliseconds (5 minutes default).             |
-| `LINKEDIN_MAX_CONCURRENCY`   |    No    | `3`                   | Maximum concurrent detail fetches per batch (1-4).                            |
-| `FIRECRAWL_API_KEY`          |    No    | *(none)*              | Optional Firecrawl API key to accelerate LinkedIn hiring-post discovery.      |
-| `LINKEDIN_RESUMES_DIR`       |    No    | `$PLUGIN_DATA/resumes`| Directory storing candidate resumes and cover letters.                        |
+- [Portuguese Step-by-Step Guide (`README.pt-BR.md`)](./README.pt-BR.md)
+- [LinkedIn Domain Rules (`rules/AGENTS.md`)](./rules/AGENTS.md)
+- [LinkedIn MCP Server (`@vitoria-rodrigues/mcp-linkedin`)](../../../mcp/servers/linkedin/README.md)
+- [Plugins Subsystem Overview](../../README.md)
+- [Agent Mesh Monorepo Root](../../../README.md)
