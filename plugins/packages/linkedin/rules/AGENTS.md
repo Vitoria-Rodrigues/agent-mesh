@@ -26,3 +26,10 @@ trigger: always_on
 
 5. Zero-Emoji Invariant:
    - Emojis are strictly forbidden across all profile recommendations, ATS audits, job reports, artifacts, and recruiter messages.
+
+6. Plugin Documentation Context (`references/` — Diátaxis Framework):
+   - When onboarding users, auditing ATS readiness, generating job reports, configuring environment variables, or troubleshooting LinkedIn sessions, consult the plugin's authoritative Diátaxis documentation under `../references/`:
+     - **Tutorials**: [Getting Started with the LinkedIn Plugin](../references/tutorials/getting-started-with-linkedin-plugin.md)
+     - **How-To Guides**: [Auditing Profiles and Resumes for ATS](../references/how-to-guides/auditing-profile-and-resumes-for-ats.md), [Discovering Jobs and Generating Reports](../references/how-to-guides/discovering-jobs-and-generating-reports.md), [Managing Sessions and Troubleshooting](../references/how-to-guides/managing-sessions-and-troubleshooting.md)
+     - **Reference**: [MCP Tools and Configuration Reference](../references/reference/mcp-tools-and-configuration.md), [ATS Keyword & Parsing Matrix](../references/reference/ats-keyword-matrix.md)
+     - **Explanation**: [Architecture and Session Caching](../references/explanation/architecture-and-session-caching.md), [Safety Guardrails and Anti-Bot Design](../references/explanation/safety-guardrails-and-anti-bot-design.md)
